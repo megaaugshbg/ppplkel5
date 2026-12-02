@@ -41,7 +41,7 @@
             </div>
 
             <div class="relative flex h-full flex-col items-center justify-center px-4 pb-24 pt-16 text-center md:pb-32 md:pt-20">
-                <h1 id="sapaan" class="text-4xl font-bold tracking-tight text-on-primary drop-shadow-md md:text-6xl">
+                <h1 id="sapaan" data-sapaan-hero class="text-4xl font-bold tracking-tight text-on-primary drop-shadow-md md:text-6xl">
                     Hey, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}
                 </h1>
                 <p class="mt-3 text-base font-medium text-on-primary drop-shadow md:text-xl">Mau parkir di mana hari ini?</p>

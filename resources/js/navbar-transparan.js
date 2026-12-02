@@ -1,11 +1,17 @@
 /*
  * Navbar transparan di atas hero (hanya beranda, header[data-transparan]).
- * Setelah digulir lebih dari BATAS px, atribut data-solid menjadi "true" sehingga
- * navbar berubah putih solid (gaya ada di components/navbar.blade.php).
+ * Navbar tetap transparan selama tulisan sapaan hero ([data-sapaan-hero]) masih terlihat di
+ * bawah navbar. Begitu tepi bawah sapaan naik melewati tepi bawah navbar, atribut data-solid
+ * menjadi "true" sehingga navbar berubah putih solid (gaya ada di components/navbar.blade.php).
+ * Halaman pendek: bila ambang tak mungkin tercapai, ambang dianggap tercapai di posisi gulir
+ * paling bawah, asalkan ruang gulir minimal RUANG_MIN px (kurang dari itu tetap transparan).
+ * Tanpa elemen sapaan, dipakai cadangan: solid setelah digulir lebih dari BATAS px.
  * Navbar juga dibuat solid selama ada elemen di dalamnya yang difokus keyboard,
  * supaya kotak cari dan tautan tetap terbaca.
  */
 const BATAS = 40;
+const RUANG_MIN = 24; // ruang gulir minimum agar pengaman halaman pendek berlaku
+const TOLERANSI = 2;  // selisih px dari posisi paling bawah yang masih dianggap "di bawah"
 
 export function pasangNavbarTransparan() {
     const header = document.querySelector('header[data-transparan]');
@@ -34,7 +40,19 @@ export function pasangNavbarTransparan() {
     const perbarui = () => {
         menunggu = false;
         const fokusDiDalam = fokusKeyboard();
-        header.dataset.solid = (window.scrollY > BATAS || fokusDiDalam) ? 'true' : 'false';
+        const sapaan = document.querySelector('[data-sapaan-hero]');
+        let lewat;
+        if (sapaan) {
+            const jarak = sapaan.getBoundingClientRect().bottom - header.offsetHeight; // gulir yang masih dibutuhkan
+            const maks = document.documentElement.scrollHeight - window.innerHeight;
+            lewat = jarak <= 0;
+            if (!lewat && maks >= RUANG_MIN && jarak > maks - window.scrollY) {
+                lewat = window.scrollY >= maks - TOLERANSI; // ambang mustahil tercapai: cukup sampai paling bawah
+            }
+        } else {
+            lewat = window.scrollY > BATAS;
+        }
+        header.dataset.solid = (lewat || fokusDiDalam) ? 'true' : 'false';
     };
 
     const jadwalkan = () => {
@@ -49,6 +67,7 @@ export function pasangNavbarTransparan() {
     header.addEventListener('focusout', () => setTimeout(jadwalkan, 0));
     window.addEventListener('pageshow', jadwalkan); // kembali lewat tombol Back (bfcache)
     window.addEventListener('resize', ukurGeser, { passive: true });
+    window.addEventListener('resize', jadwalkan, { passive: true }); // tinggi navbar & posisi kartu ikut berubah
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(ukurGeser); // lebar teks berubah setelah font termuat
 
     ukurGeser();
