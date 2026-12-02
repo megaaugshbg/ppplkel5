@@ -5,8 +5,10 @@
     Kotak cari mencari mal di beranda (GET /home?q=...), kota mengikuti pilihan di session.
 
     transparan=true (hanya beranda): navbar fixed di atas hero, transparan dengan teks & logo
-    cream. Setelah halaman digulir, resources/js/navbar-transparan.js mengubah data-solid
-    menjadi "true" sehingga navbar putih solid. Halaman lain: selalu solid (sticky).
+    cream. Setelah sapaan di hero terlewat (tepi bawahnya naik melewati navbar; di halaman
+    pendek cukup sampai posisi gulir paling bawah),
+    resources/js/navbar-transparan.js mengubah data-solid menjadi "true" sehingga navbar
+    putih solid. Halaman lain: selalu solid (sticky).
     Menu (desktop) di posisi biasa (sebelah kotak cari) saat solid; saat transparan (paling atas)
     digeser ke tengah navbar sejauh --geser, yang dihitung navbar-transparan.js.
     Gaya kedua mode memakai varian group-data-[solid=false]/nav.
