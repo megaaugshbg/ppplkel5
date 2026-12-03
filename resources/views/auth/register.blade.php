@@ -2,36 +2,20 @@
 
 @section('title', 'Daftar - Markir.In')
 
-@php
-    $field = 'w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20';
-@endphp
-
 @section('content')
-    <h1 class="text-center text-xl font-semibold">Buat akun baru</h1>
-    <p class="mt-1 text-center text-sm text-slate-500">Isi data diri kamu dengan benar ya.</p>
+    <h1 class="text-center text-2xl font-bold">Buat akun baru</h1>
+    <p class="mt-1 text-center text-sm text-slate-600">Isi data diri kamu dengan benar ya.</p>
 
     <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-4" novalidate>
         @csrf
 
 
-        <div class="grid grid-cols-2 gap-3">
-            <div>
-                <label for="nama_depan" class="mb-1 block text-sm font-medium">Nama depan</label>
-                <input id="nama_depan" name="nama_depan" value="{{ old('nama_depan') }}" autocomplete="given-name" class="{{ $field }}">
-                @error('nama_depan') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-            </div>
-            <div>
-                <label for="nama_belakang" class="mb-1 block text-sm font-medium">Nama belakang</label>
-                <input id="nama_belakang" name="nama_belakang" value="{{ old('nama_belakang') }}" autocomplete="family-name" class="{{ $field }}">
-                @error('nama_belakang') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-            </div>
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <x-auth.field name="nama_depan" icon="user" label="Nama depan" autocomplete="given-name" />
+            <x-auth.field name="nama_belakang" icon="user" label="Nama belakang" autocomplete="family-name" />
         </div>
 
-        <div>
-            <label for="alamat" class="mb-1 block text-sm font-medium">Alamat</label>
-            <input id="alamat" name="alamat" value="{{ old('alamat') }}" autocomplete="street-address" class="{{ $field }}">
-            @error('alamat') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-        </div>
+        <x-auth.field name="alamat" icon="pin" label="Alamat" autocomplete="street-address" />
 
         <fieldset>
             <legend class="mb-1 block text-sm font-medium">Jenis kelamin</legend>
@@ -40,57 +24,36 @@
                     <label class="cursor-pointer">
                         <input type="radio" name="jenis_kelamin" value="{{ $nilai }}" class="peer sr-only" @checked(old('jenis_kelamin') === $nilai)
                                @error('jenis_kelamin') aria-invalid="true" aria-describedby="err-jk" @enderror>
-                        <span class="flex items-center justify-center rounded-lg border px-4 py-3 text-sm font-medium transition peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus {{ $errors->has('jenis_kelamin') ? 'border-red-400' : 'border-slate-200' }}">
+                        <span class="flex items-center justify-center rounded-xl border bg-surface/90 px-4 py-3 text-sm font-medium transition hover:border-primary/40 peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus {{ $errors->has('jenis_kelamin') ? 'border-red-500' : 'border-line' }}">
                             {{ $label }}
                         </span>
                     </label>
                 @endforeach
             </div>
-            @error('jenis_kelamin') <p id="err-jk" class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-            <p class="mt-1 text-xs text-slate-500">Untuk Woman Parking, lakukan Verifikasi Wanita di Profil.</p>
+            @error('jenis_kelamin') <p id="err-jk" class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
+            <p class="mt-1 text-xs text-slate-600">Untuk Woman Parking, lakukan Verifikasi Wanita di Profil.</p>
         </fieldset>
 
-        <div>
-            <label for="nik" class="mb-1 block text-sm font-medium">NIK</label>
-            <input id="nik" name="nik" value="{{ old('nik') }}" inputmode="numeric" maxlength="16" placeholder="16 digit" class="{{ $field }}">
-            @error('nik') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <x-auth.field name="nik" icon="id" label="NIK" inputmode="numeric" maxlength="16" placeholder="16 digit" />
+            <x-auth.field name="no_hp" icon="phone" label="Nomor HP" awalan="+62" inputmode="tel" autocomplete="tel-national" placeholder="81234567890" />
         </div>
 
-        <div>
-            <label for="no_hp" class="mb-1 block text-sm font-medium">Nomor HP</label>
-            <div class="flex">
-                <span class="flex items-center rounded-l-lg border border-r-0 border-slate-200 bg-surface-alt px-3 text-sm text-slate-600">+62</span>
-                <input id="no_hp" name="no_hp" value="{{ old('no_hp') }}" inputmode="tel" autocomplete="tel-national" placeholder="81234567890"
-                       class="{{ $field }} rounded-l-none">
-            </div>
-            @error('no_hp') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-        </div>
+        <x-auth.field name="email" type="email" icon="mail" label="Alamat email" autocomplete="email" />
 
-        <div>
-            <label for="email" class="mb-1 block text-sm font-medium">Alamat email</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" class="{{ $field }}">
-            @error('email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="password" class="mb-1 block text-sm font-medium">Password <span class="font-normal text-slate-400">(min. 8 karakter)</span></label>
-            <input id="password" type="password" name="password" autocomplete="new-password" class="{{ $field }}">
-            @error('password') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="password_confirmation" class="mb-1 block text-sm font-medium">Verifikasi password</label>
-            <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" class="{{ $field }}">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <x-auth.field name="password" type="password" icon="lock" label="Password" hint="(min. 8 karakter)" autocomplete="new-password" />
+            <x-auth.field name="password_confirmation" type="password" icon="lock" label="Verifikasi password" autocomplete="new-password" />
         </div>
 
         <button type="submit"
-                class="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                class="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-on-primary shadow-md shadow-[var(--color-shadow)] hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:hover:translate-y-0">
             Daftar
         </button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-slate-500">
+    <p class="mt-6 text-center text-sm text-slate-600">
         Sudah punya akun?
-        <a href="{{ route('login') }}" class="font-semibold text-primary underline underline-offset-4">Masuk</a>
+        <a href="{{ route('login') }}" class="rounded-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Masuk</a>
     </p>
 @endsection
