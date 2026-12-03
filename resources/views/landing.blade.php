@@ -16,8 +16,10 @@
     {{-- ============================== NAVBAR ============================== --}}
     <header class="absolute inset-x-0 top-0 z-20">
         <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-8">
-            <a href="{{ url('/') }}" aria-label="Markir.In">
-                <x-logo :height="44" tone="on-primary" />
+            {{-- Margin negatif membuang ruang kosong di dalam PNG: tulisan terlihat ±175px (desktop) / ±120px (HP). --}}
+            <a href="{{ url('/') }}" aria-label="Markir.In"
+               class="rounded-sm drop-shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-on-primary">
+                <x-logo :height="73" tone="on-primary" class="-mb-[22px] -ml-[13px] -mr-[13px] -mt-[19px] !h-[73px] !w-[146px] md:-mb-[32px] md:-ml-[19px] md:-mr-[19px] md:-mt-[28px] md:!h-[106px] md:!w-[213px]" />
             </a>
             <div class="flex items-center gap-2">
                 <a href="{{ route('login') }}"
@@ -35,18 +37,21 @@
     <main>
         {{-- ============================== HERO ============================== --}}
         <section class="relative isolate overflow-hidden bg-primary">
-            <img src="{{ asset('images/mal/CITO.jpg') }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover">
-            <div class="absolute inset-0 -z-10 bg-primary/70" aria-hidden="true"></div>
+            <img src="{{ asset('images/landing/hero-grand-indonesia.jpg') }}" alt=""
+                 loading="eager" fetchpriority="high" decoding="async"
+                 class="absolute inset-0 -z-10 h-full w-full object-cover object-[72%_60%] md:object-[50%_62%]">
+            {{-- Lapisan keterbacaan (.lapisan-hero di app.css). --}}
+            <div class="lapisan-hero absolute inset-0 -z-10" aria-hidden="true"></div>
 
-            <div class="mx-auto max-w-6xl px-4 pb-24 pt-32 md:px-8 md:pb-32 md:pt-44">
-                <div class="max-w-2xl">
-                    <p class="mb-4 inline-block rounded-full bg-on-primary/15 px-3 py-1 text-xs font-semibold text-on-primary">
+            <div class="mx-auto max-w-6xl px-4 pb-14 pt-28 md:px-8 md:pb-16 md:pt-32">
+                <div class="max-w-2xl md:max-w-lg lg:max-w-xl">
+                    <p class="mb-5 inline-block rounded-full border border-on-primary/30 bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary supports-[backdrop-filter]:bg-primary/70 supports-[backdrop-filter]:backdrop-blur-md">
                         Parkir mal tanpa muter-muter
                     </p>
-                    <h1 class="text-4xl font-bold leading-tight tracking-tight text-on-primary md:text-6xl">
+                    <h1 class="teks-hero text-5xl font-extrabold leading-[1.08] tracking-tight text-on-primary md:text-7xl md:leading-[1.05]">
                         Pesan slot parkir sebelum berangkat.
                     </h1>
-                    <p class="mt-5 text-base text-on-primary/90 md:text-lg">
+                    <p class="teks-hero mt-5 text-lg font-medium text-on-primary md:text-xl">
                         Pilih mal, pilih slot di denah, bayar pakai QRIS. Sampai di lokasi tinggal check in dan langsung parkir.
                     </p>
                     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -55,24 +60,18 @@
                             Mulai Sekarang
                         </a>
                         <a href="{{ route('login') }}"
-                           class="rounded-2xl border border-on-primary/60 px-7 py-3.5 text-center text-sm font-semibold text-on-primary hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary">
+                           class="rounded-2xl border border-on-primary/60 bg-primary/40 px-7 py-3.5 text-center text-sm font-semibold text-on-primary hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary">
                             Sudah punya akun? Masuk
                         </a>
                     </div>
 
-                    <dl class="mt-10 flex gap-8 text-on-primary">
-                        <div>
-                            <dt class="text-xs text-on-primary/75">Mal tersedia</dt>
-                            <dd class="text-2xl font-bold">{{ $jumlahMal }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-xs text-on-primary/75">Kota</dt>
-                            <dd class="text-2xl font-bold">{{ $jumlahKota }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-xs text-on-primary/75">Tipe slot</dt>
-                            <dd class="text-2xl font-bold">4</dd>
-                        </div>
+                    <dl class="mt-8 grid grid-cols-3 gap-3 text-on-primary sm:flex">
+                        @foreach (['Mal tersedia' => $jumlahMal, 'Kota' => $jumlahKota, 'Tipe slot' => 4] as $nama => $angka)
+                            <div class="rounded-2xl border border-on-primary/25 bg-primary px-3 py-3 supports-[backdrop-filter]:bg-surface/10 supports-[backdrop-filter]:backdrop-blur-md sm:min-w-32 sm:px-5">
+                                <dt class="text-xs font-medium">{{ $nama }}</dt>
+                                <dd class="text-2xl font-bold">{{ $angka }}</dd>
+                            </div>
+                        @endforeach
                     </dl>
                 </div>
             </div>
