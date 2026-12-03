@@ -61,3 +61,52 @@
 [data-rakit='silang'] [data-tagline] { opacity: 0; }
 [data-rakit='silang'] [data-logo-rakit] { transition: opacity .5s ease-in-out; }
 [data-rakit='selesai'] [data-tagline] { transition: opacity .4s ease-out; }
+
+/*
+ * Hero halaman landing: lapisan keterbacaan di atas foto, dari token primary.
+ * Urutan lapisan: tipis di atas (navbar), tipis dari bawah, lalu lapisan utama.
+ * HP: lapisan utama tegak dan pekat. md ke atas: pekat di kiri, menghilang ke kanan.
+ */
+@layer components {
+    .lapisan-hero {
+        background-image:
+            linear-gradient(to bottom,
+                color-mix(in srgb, var(--color-primary) 85%, transparent) 0%,
+                color-mix(in srgb, var(--color-primary) 68%, transparent) 45%,
+                color-mix(in srgb, var(--color-primary) 68%, transparent) 70%,
+                color-mix(in srgb, var(--color-primary) 88%, transparent) 100%);
+    }
+
+    @media (min-width: 48rem) {
+        .lapisan-hero {
+            background-image:
+                linear-gradient(to bottom, color-mix(in srgb, var(--color-primary) 65%, transparent) 0, transparent 11rem),
+                linear-gradient(to top, color-mix(in srgb, var(--color-primary) 45%, transparent) 0%, transparent 30%),
+                linear-gradient(to right,
+                    color-mix(in srgb, var(--color-primary) 90%, transparent) 0%,
+                    color-mix(in srgb, var(--color-primary) 86%, transparent) 45%,
+                    color-mix(in srgb, var(--color-primary) 72%, transparent) 65%,
+                    color-mix(in srgb, var(--color-primary) 35%, transparent) 80%,
+                    color-mix(in srgb, var(--color-primary) 5%, transparent) 95%);
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .lapisan-hero {
+            background-image:
+                linear-gradient(to bottom, color-mix(in srgb, var(--color-primary) 65%, transparent) 0, transparent 11rem),
+                linear-gradient(to top, color-mix(in srgb, var(--color-primary) 45%, transparent) 0%, transparent 30%),
+                linear-gradient(to right,
+                    color-mix(in srgb, var(--color-primary) 90%, transparent) 0%,
+                    color-mix(in srgb, var(--color-primary) 85%, transparent) 32%,
+                    color-mix(in srgb, var(--color-primary) 70%, transparent) 48%,
+                    color-mix(in srgb, var(--color-primary) 35%, transparent) 58%,
+                    color-mix(in srgb, var(--color-primary) 5%, transparent) 68%);
+        }
+    }
+
+    .teks-hero {
+        text-shadow: 0 1px 2px color-mix(in srgb, var(--color-primary) 70%, transparent),
+                     0 2px 10px color-mix(in srgb, var(--color-primary) 45%, transparent);
+    }
+}
