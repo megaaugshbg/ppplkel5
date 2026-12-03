@@ -8,37 +8,26 @@
         $sapa = $jam < 11 ? 'pagi' : ($jam < 15 ? 'siang' : ($jam < 19 ? 'sore' : 'malam'));
     @endphp
 
-    <h1 class="text-center text-xl font-semibold">Halo! Selamat {{ $sapa }}!</h1>
-    <p class="mt-1 text-center text-sm text-slate-500">Masuk untuk mulai cari parkir.</p>
+    <h1 class="text-center text-2xl font-bold">Halo! Selamat {{ $sapa }}!</h1>
+    <p class="mt-1 text-center text-sm text-slate-600">Masuk untuk mulai cari parkir.</p>
 
     <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-4" novalidate>
         @csrf
 
-        <div>
-            <label for="email" class="mb-1 block text-sm font-medium">Alamat email</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" autofocus
-                   placeholder="nama@email.com"
-                   class="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20 @error('email') border-red-400 @enderror">
-            @error('email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-        </div>
+        <x-auth.field name="email" type="email" icon="mail" label="Alamat email"
+                      autocomplete="email" autofocus placeholder="nama@email.com" />
 
-        <div>
-            <label for="password" class="mb-1 block text-sm font-medium">Password</label>
-            <input id="password" type="password" name="password" autocomplete="current-password"
-                   placeholder="Masukkan password"
-                   class="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/20 @error('password') border-red-400 @enderror">
-            @error('password') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-        </div>
-
+        <x-auth.field name="password" type="password" icon="lock" label="Password"
+                      autocomplete="current-password" placeholder="Masukkan password" />
 
         <button type="submit"
-                class="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                class="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-on-primary shadow-md shadow-[var(--color-shadow)] hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:hover:translate-y-0">
             Masuk
         </button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-slate-500">
+    <p class="mt-6 text-center text-sm text-slate-600">
         Belum punya akun?
-        <a href="{{ route('register') }}" class="font-semibold text-primary underline underline-offset-4">Daftar</a>
+        <a href="{{ route('register') }}" class="rounded-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Daftar</a>
     </p>
 @endsection

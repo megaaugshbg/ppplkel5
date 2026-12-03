@@ -56,6 +56,9 @@ ul[aria-label="Daftar mal"] > li[data-klon] { animation: none; }
 /* 5) Logo di halaman login: muncul perlahan. */
 .logo-masuk { animation: 600ms cubic-bezier(.22, .61, .36, 1) 100ms both muncul-naik; }
 
+/* 6) Kartu form login & registrasi: muncul singkat (naik + fade). */
+.kartu-masuk { animation: 480ms cubic-bezier(.22, .61, .36, 1) 60ms both muncul-naik; }
+
 /* Hormati pengguna yang mematikan animasi di sistemnya. */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

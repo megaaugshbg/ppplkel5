@@ -30,3 +30,34 @@
     --color-on-primary: var(--color-on-primary);
     --color-focus: var(--color-focus);
 }
+
+/*
+ * Panel kiri login & registrasi memudar ke latar halaman. Warna pada mask hanya dipakai
+ * nilai alphanya. Titik berhenti dieasing agar tidak ada banding atau garis tegas.
+ * HP: ke bawah. md ke atas: ke kanan, solid sampai 74% lebar panel.
+ */
+@layer components {
+    .pudar-panel {
+        -webkit-mask-image: linear-gradient(to bottom, black 0 56%, rgb(0 0 0 / .92) 65%, rgb(0 0 0 / .73) 74%, rgb(0 0 0 / .47) 82%, rgb(0 0 0 / .22) 90%, rgb(0 0 0 / .06) 96%, transparent 100%);
+        mask-image: linear-gradient(to bottom, black 0 56%, rgb(0 0 0 / .92) 65%, rgb(0 0 0 / .73) 74%, rgb(0 0 0 / .47) 82%, rgb(0 0 0 / .22) 90%, rgb(0 0 0 / .06) 96%, transparent 100%);
+    }
+
+    @media (min-width: 48rem) {
+        .pudar-panel {
+            -webkit-mask-image: linear-gradient(to right, black 0 74%, rgb(0 0 0 / .92) 79%, rgb(0 0 0 / .72) 84%, rgb(0 0 0 / .46) 89%, rgb(0 0 0 / .22) 94%, rgb(0 0 0 / .06) 97.5%, transparent 100%);
+            mask-image: linear-gradient(to right, black 0 74%, rgb(0 0 0 / .92) 79%, rgb(0 0 0 / .72) 84%, rgb(0 0 0 / .46) 89%, rgb(0 0 0 / .22) 94%, rgb(0 0 0 / .06) 97.5%, transparent 100%);
+        }
+    }
+}
+
+/*
+ * Keadaan animasi panel (atribut data-rakit, diatur resources/js/rakit-logo.js).
+ * Tanpa atribut = keadaan akhir. 'tunggu' menyembunyikan elemen sampai skrip mengambil alih;
+ * bila skrip gagal dimuat, animasi cadangan menampilkannya sendiri.
+ */
+@keyframes rakit-cadangan { to { opacity: 1; } }
+[data-rakit='tunggu'] :is([data-logo-rakit], [data-tagline], [data-suv]) { opacity: 0; animation: rakit-cadangan .4s ease-out 3.5s forwards; }
+[data-rakit='main'] :is([data-logo-rakit], [data-tagline]),
+[data-rakit='silang'] [data-tagline] { opacity: 0; }
+[data-rakit='silang'] [data-logo-rakit] { transition: opacity .5s ease-in-out; }
+[data-rakit='selesai'] [data-tagline] { transition: opacity .4s ease-out; }
