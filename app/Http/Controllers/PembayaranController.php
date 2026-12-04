@@ -30,7 +30,7 @@ class PembayaranController extends Controller
         ]);
     }
 
-    // Proses Pembayaran: simpan data pembayaran, lalu perbarui status booking
+    // Pilih metode QRIS: buat nomor transaksi, lalu tampilkan QR Code
     public function bayar(Request $request)
     {
         $pesanan = PesananSesi::ambil();
@@ -49,18 +49,62 @@ class PembayaranController extends Controller
             'metode.in'       => 'Metode pembayaran tidak tersedia.',
         ]);
 
-        // Alternate flow 2: pembayaran gagal diproses, status booking tidak berubah
-        if ($request->boolean('gagal')) {
-            return back()->withInput()->with('error', 'Pembayaran gagal diproses. Silakan coba lagi.');
-        }
-
+        // Status tetap "Terpesan" sampai QR Code dibayar
         $pesanan['durasi'] = self::JAM_DIBAYAR;
         $pesanan['total'] = $pesanan['tarif'] * self::JAM_DIBAYAR;
         $pesanan['metode'] = $data['metode'];
-        $pesanan['no_transaksi'] = 'TRX-' . now('Asia/Jakarta')->format('ymdHis');
+        $pesanan['no_transaksi'] ??= 'TRX-' . now('Asia/Jakarta')->format('ymdHis');
+        PesananSesi::simpan($pesanan);
+
+        return redirect()->route('pembayaran.qris');
+    }
+
+    // Halaman QR Code QRIS
+    public function qris()
+    {
+        $pesanan = PesananSesi::ambil();
+        if (! $pesanan) {
+            return PesananSesi::arahkanKeBeranda();
+        }
+
+        if (PesananSesi::sudahBayar($pesanan)) {
+            return redirect()->route('pembayaran.status');
+        }
+
+        // Belum memilih metode bayar
+        if (empty($pesanan['no_transaksi'])) {
+            return redirect()->route('pembayaran');
+        }
+
+        // Isi QR (simulasi): penanda Markir.In, nomor transaksi, kode booking, dan nominal
+        $isiQr = "MARKIRIN|{$pesanan['no_transaksi']}|{$pesanan['kode']}|{$pesanan['total']}";
+
+        return view('pembayaran-qris', compact('pesanan', 'isiQr'));
+    }
+
+    // Penyewa sudah scan & bayar QR: perbarui status booking jadi sudah dibayar
+    public function konfirmasi(Request $request)
+    {
+        $pesanan = PesananSesi::ambil();
+        if (! $pesanan) {
+            return PesananSesi::arahkanKeBeranda();
+        }
+
+        if (PesananSesi::sudahBayar($pesanan)) {
+            return redirect()->route('pembayaran.status');
+        }
+
+        if (empty($pesanan['no_transaksi'])) {
+            return redirect()->route('pembayaran');
+        }
+
+        // Alternate flow 2: pembayaran gagal diproses, status booking tidak berubah
+        if ($request->boolean('gagal')) {
+            return back()->with('error', 'Pembayaran belum diterima. Silakan scan dan bayar ulang.');
+        }
+
         $pesanan['waktu_bayar'] = now('Asia/Jakarta')->format('d-m-Y H:i');
         $pesanan['status'] = PesananSesi::SUDAH_BAYAR;
-
         PesananSesi::simpan($pesanan);
 
         return redirect()->route('pembayaran.status');
