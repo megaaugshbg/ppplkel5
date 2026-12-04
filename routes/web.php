@@ -44,6 +44,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran');
     Route::post('/pembayaran', [PembayaranController::class, 'bayar'])->name('pembayaran.bayar');
     Route::post('/pembayaran/batal', [PembayaranController::class, 'batal'])->name('pembayaran.batal');
+    Route::get('/pembayaran/qris', [PembayaranController::class, 'qris'])->name('pembayaran.qris');
+    Route::post('/pembayaran/qris', [PembayaranController::class, 'konfirmasi'])->name('pembayaran.konfirmasi');
     Route::get('/pembayaran/status', [PembayaranController::class, 'status'])->name('pembayaran.status');
 
     // Lakukan Check In
