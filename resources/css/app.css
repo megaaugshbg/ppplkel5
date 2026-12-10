@@ -14,6 +14,9 @@
     --default-transition-timing-function: cubic-bezier(.22, .61, .36, 1);
 }
 
+/* Skala dasar semua ukuran rem: 16px sampai lebar 1280, naik halus sampai maks 22px di layar besar. */
+html { font-size: clamp(1rem, 0.64rem + 0.45vw, 1.375rem); }
+
 /*
  * Daftarkan token dari tokens.css sebagai kelas Tailwind (bg-page, text-primary, dst).
  * Nilainya TIDAK ditulis di sini; "inline reference" membuat kelas langsung memakai

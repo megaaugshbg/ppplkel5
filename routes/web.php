@@ -71,6 +71,8 @@ Route::middleware('auth')->group(function () {
 
     // Profil (menu Pengaturan): jenis kelamin & kartu disabilitas untuk verifikasi Woman/Priority Parking
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+    Route::get('/profil/woman', [ProfilController::class, 'woman'])->name('profil.woman');
+    Route::get('/profil/priority', [ProfilController::class, 'priority'])->name('profil.priority');
     // Verifikasi SIM (Woman Parking): jenis kelamin hanya dari hasil baca SIM, tidak bisa diubah manual.
     Route::get('/verifikasi-sim', [ProfilController::class, 'verifikasiSim'])->name('verifikasi-sim');
     Route::post('/profil/verifikasi-sim', [ProfilController::class, 'simpanVerifikasiSim'])->middleware('throttle:5,1')->name('profil.verifikasi-sim');
