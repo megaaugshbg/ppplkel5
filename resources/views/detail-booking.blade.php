@@ -27,7 +27,7 @@
         @if ($sudahBayar)
             <div class="flex justify-between gap-4 p-3">
                 <dt class="text-slate-500">Dibayar</dt>
-                <dd class="text-right">Rp {{ number_format($pesanan['total'], 0, ',', '.') }} ({{ $pesanan['durasi'] }} jam)</dd>
+                <dd class="text-right">Rp {{ number_format($pesanan['total'], 0, ',', '.') }}</dd>
             </div>
         @endif
     </x-rincian-pesanan>

@@ -39,7 +39,7 @@
 
         <div class="flex justify-between gap-4 p-3">
             <dt class="text-slate-500">Tarif parkir</dt>
-            <dd class="text-right">Rp {{ number_format($pesanan['tarif'], 0, ',', '.') }}/jam</dd>
+            <dd class="text-right">Rp {{ number_format($pesanan['tarif'], 0, ',', '.') }}</dd>
         </div>
 
         @if (! empty($pesanan['tarif_ev_kwh']))

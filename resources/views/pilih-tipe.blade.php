@@ -25,7 +25,7 @@
                     {{ collect([$lokasi->area, $lokasi->jam_operasional])->filter()->implode(' · ') }}
                 </p>
                 <p class="text-sm text-slate-600">{{ $lokasi->alamat }}</p>
-                <p class="pt-1 text-sm">Tarif <strong>Rp {{ number_format($lokasi->tarif, 0, ',', '.') }}</strong> / jam</p>
+                <p class="pt-1 text-sm">Tarif <strong>Rp {{ number_format($lokasi->tarif, 0, ',', '.') }}</strong></p>
             </div>
         </section>
 
