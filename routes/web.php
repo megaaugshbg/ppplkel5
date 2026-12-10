@@ -22,7 +22,19 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+
+    // Verifikasi email: pengguna belum login sampai email terverifikasi.
+    // Awalan pada throttle memisahkan hitungan tiap route (tanpa itu dihitung bersama per IP).
+    Route::get('/email/verifikasi', [AuthController::class, 'infoVerifikasi'])->name('verifikasi-email.info');
+    Route::post('/email/verifikasi/kirim-ulang', [AuthController::class, 'kirimUlangVerifikasi'])
+        ->middleware('throttle:3,1,kirim-verifikasi')->name('verifikasi-email.kirim');
 });
+
+// Link di email. Nama 'verification.verify' dipakai pembuat URL bawaan Laravel.
+Route::get('/email/verifikasi/{id}/{hash}', [AuthController::class, 'verifikasi'])
+    ->whereNumber('id')
+    ->middleware(['signed', 'throttle:6,1,buka-verifikasi'])
+    ->name('verification.verify');
 
 Route::middleware('auth')->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
