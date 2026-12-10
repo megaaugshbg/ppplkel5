@@ -12,21 +12,34 @@
 @endphp
 
 @section('content')
-<div class="mx-auto max-w-xl space-y-5 px-4 pt-5 md:px-6 md:pt-8">
+<div class="mx-auto w-full max-w-[96rem] space-y-5 px-4 pt-5 md:px-8 md:pt-8 lg:px-12">
 
-    <x-tab-booking aktif="riwayat" />
-
-    <div>
-        <h1 class="text-xl font-bold md:text-2xl">Riwayat Booking</h1>
-        <p class="text-sm text-slate-500">Booking yang sudah selesai atau dibatalkan.</p>
+    <div class="md:max-w-sm">
+        <x-tab-booking aktif="riwayat" />
     </div>
 
-    {{-- Filter status --}}
-    <nav aria-label="Filter status" class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+    <div>
+        <h1 class="text-xl font-bold md:text-3xl">Riwayat Booking</h1>
+        <p class="text-sm text-slate-500 md:text-base">Booking yang sudah selesai atau dibatalkan.</p>
+    </div>
+
+    {{-- Filter status (HP): chip --}}
+    <nav aria-label="Filter status" class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] md:hidden">
         @foreach ($chips as $nilai => $label)
             <a href="{{ route('riwayat', $nilai === 'semua' ? [] : ['status' => $nilai]) }}" @if ($status === $nilai) aria-current="true" @endif
                class="inline-flex shrink-0 items-center rounded-full border px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus {{ $status === $nilai ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-primary hover:bg-surface-alt' }}">
                 {{ $label }}
+            </a>
+        @endforeach
+    </nav>
+
+    {{-- Filter status (desktop): tab bergaris bawah dengan jumlah --}}
+    <nav aria-label="Filter status" class="hidden gap-6 border-b border-line md:flex">
+        @foreach ($chips as $nilai => $label)
+            <a href="{{ route('riwayat', $nilai === 'semua' ? [] : ['status' => $nilai]) }}" @if ($status === $nilai) aria-current="true" @endif
+               class="-mb-px inline-flex items-center gap-1.5 border-b-2 px-1 pb-3 pt-2 text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus {{ $status === $nilai ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-primary' }}">
+                {{ $label }}
+                <span class="rounded-full px-2 py-0.5 text-sm {{ $status === $nilai ? 'bg-primary-soft' : 'bg-surface-alt' }}">{{ $jumlah[$nilai] }}</span>
             </a>
         @endforeach
     </nav>
@@ -53,7 +66,60 @@
             </div>
         </div>
     @else
-        <ul class="space-y-3" aria-label="Daftar riwayat booking">
+        {{-- Tabel (desktop) --}}
+        <div class="hidden overflow-hidden rounded-2xl border border-line bg-surface md:block">
+            <table class="w-full text-left text-sm lg:text-base">
+                <caption class="sr-only">Daftar riwayat booking</caption>
+                <thead class="border-b border-line text-sm text-slate-500">
+                    <tr>
+                        @foreach (['Tanggal', 'Lokasi', 'Slot', 'Kode', 'Status'] as $kolom)
+                            <th scope="col" class="px-2.5 py-4 font-semibold lg:px-4 xl:px-6">{{ $kolom }}</th>
+                        @endforeach
+                        <th scope="col" class="px-2.5 py-4 text-right font-semibold lg:px-4 xl:px-6">Total</th>
+                        <th scope="col" class="py-4 pr-3 xl:pr-6"><span class="sr-only">Detail</span></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach ($riwayat as $b)
+                        @php [$hari, $pukul] = array_pad(explode(' ', RiwayatController::tanggal($b), 2), 2, ''); @endphp
+                        <tr class="transition hover:bg-surface-alt">
+                            <td class="px-2.5 py-4 text-slate-600 lg:px-4 xl:px-6">
+                                <span class="block whitespace-nowrap xl:inline">{{ $hari }}</span>
+                                <span class="block whitespace-nowrap xl:inline">{{ $pukul }} WIB</span>
+                            </td>
+                            <td class="px-2.5 py-4 lg:px-4 xl:px-6">
+                                <a href="{{ route('riwayat.detail', $b->kode) }}"
+                                   class="rounded-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{{ $b->nama_lokasi }}</a>
+                            </td>
+                            <td class="px-2.5 py-4 lg:px-4 xl:px-6">
+                                <span class="block font-medium">{{ $b->kode_slot }}</span>
+                                <span class="block text-xs text-slate-500 lg:text-sm">{{ $b->label_tipe }}</span>
+                            </td>
+                            <td class="whitespace-nowrap px-2.5 py-4 text-slate-600 lg:px-4 xl:px-6">{{ $b->kode }}</td>
+                            <td class="px-2.5 py-4 lg:px-4 xl:px-6"><x-badge-status :status="$b->status" :label="Booking::LABEL[$b->status]" class="lg:text-sm" /></td>
+                            <td class="whitespace-nowrap px-2.5 py-4 text-right lg:px-4 xl:px-6">
+                                @if ($b->status === Booking::SELESAI)
+                                    <strong class="lg:text-lg">Rp {{ number_format((int) $b->total_biaya, 0, ',', '.') }}</strong>
+                                @else
+                                    <span class="text-slate-500">-</span>
+                                @endif
+                            </td>
+                            <td class="py-4 pr-3 text-right xl:pr-6">
+                                {{-- Pintasan tetikus; keyboard dan pembaca layar memakai link nama lokasi. --}}
+                                <a href="{{ route('riwayat.detail', $b->kode) }}" tabindex="-1" aria-hidden="true" class="inline-block text-slate-400 hover:text-primary">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <p class="hidden text-sm text-slate-500 md:block">Menampilkan {{ $riwayat->firstItem() }}-{{ $riwayat->lastItem() }} dari {{ $riwayat->total() }}</p>
+
+        {{-- Kartu (HP) --}}
+        <ul class="space-y-3 md:hidden" aria-label="Daftar riwayat booking">
             @foreach ($riwayat as $b)
                 <li>
                     <a href="{{ route('riwayat.detail', $b->kode) }}"

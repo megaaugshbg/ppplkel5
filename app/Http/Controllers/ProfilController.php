@@ -12,7 +12,29 @@ class ProfilController extends Controller
 {
     public function index(Request $request)
     {
-        return view('profil', ['user' => $request->user()]);
+        return $this->panel($request, 'profil');
+    }
+
+    public function woman(Request $request)
+    {
+        return $this->panel($request, 'profil-woman');
+    }
+
+    public function priority(Request $request)
+    {
+        return $this->panel($request, 'profil-priority');
+    }
+
+    /** Panel halaman akun (layouts/akun). Inisial: huruf awal dari maksimal dua kata pertama nama. */
+    private function panel(Request $request, string $view)
+    {
+        $user = $request->user();
+        $inisial = collect(preg_split('/\s+/', trim((string) $user->name), -1, PREG_SPLIT_NO_EMPTY))
+            ->take(2)
+            ->map(fn (string $kata) => mb_strtoupper(mb_substr($kata, 0, 1)))
+            ->implode('');
+
+        return view($view, compact('user', 'inisial'));
     }
 
     /** Halaman kamera verifikasi SIM. lokasi & tipe (opsional) = denah asal. */
@@ -26,7 +48,7 @@ class ProfilController extends Controller
             'user'      => $request->user(),
             'lokasi'    => $adaDenah ? $lokasi : null,
             'tipe'      => $adaDenah ? $tipe : null,
-            'urlBatal'  => $adaDenah ? route('slot-parkir', ['lokasi' => $lokasi, 'tipe' => $tipe]) : route('profil'),
+            'urlBatal'  => $adaDenah ? route('slot-parkir', ['lokasi' => $lokasi, 'tipe' => $tipe]) : route('profil.woman'),
         ]);
     }
 
@@ -45,14 +67,14 @@ class ProfilController extends Controller
         ]);
 
         if (! $request->user()->terapkanVerifikasiSim($data['jenis_kelamin'])) {
-            return redirect()->route('profil')->with('error', 'Jenis kelamin pada SIM berbeda dengan data terverifikasi. Jenis kelamin tidak dapat diubah.');
+            return redirect()->route('profil.woman')->with('error', 'Jenis kelamin pada SIM berbeda dengan data terverifikasi. Jenis kelamin tidak dapat diubah.');
         }
 
         $pesan = $data['jenis_kelamin'] === User::JK_LAKI
             ? 'Verifikasi Wanita berhasil. Woman Parking khusus pengguna wanita.'
             : 'Verifikasi Wanita berhasil.';
 
-        return $this->kembali($request)->with('sukses', $pesan);
+        return $this->kembali($request, 'profil.woman')->with('sukses', $pesan);
     }
 
     /**
@@ -63,7 +85,7 @@ class ProfilController extends Controller
      * status 'terverifikasi'. Ganti dengan alur verifikasi sungguhan (mis. status
      * 'menunggu' sampai diperiksa) bila sudah tersedia.
      *
-     * Dipakai dari halaman Profil dan dari denah Priority Parking. Bila dikirim
+     * Dipakai dari panel Verifikasi Priority dan dari denah Priority Parking. Bila dikirim
      * dari denah (field lokasi & tipe), pengguna dikembalikan ke denah yang sama.
      */
     public function simpanKartu(Request $request): RedirectResponse
@@ -80,7 +102,7 @@ class ProfilController extends Controller
             'status_kartu_disabilitas' => User::KARTU_TERVERIFIKASI, // simulasi: langsung terverifikasi
         ]);
 
-        return $this->kembali($request)->with('sukses', 'Kartu disabilitas terverifikasi.');
+        return $this->kembali($request, 'profil.priority')->with('sukses', 'Kartu disabilitas terverifikasi.');
     }
 
     public function hapusKartu(Request $request): RedirectResponse
@@ -90,15 +112,15 @@ class ProfilController extends Controller
             'status_kartu_disabilitas' => null,
         ]);
 
-        return redirect()->route('profil')->with('sukses', 'Kartu disabilitas dihapus.');
+        return redirect()->route('profil.priority')->with('sukses', 'Kartu disabilitas dihapus.');
     }
 
     /**
      * Tujuan setelah simpan kartu / verifikasi SIM: denah asal (dibangun dari route, bukan URL
      * mentah dari input, supaya tidak bisa dipakai untuk redirect ke luar),
-     * atau halaman Profil.
+     * atau route $tujuan bila tidak ada denah asal.
      */
-    private function kembali(Request $request): RedirectResponse
+    private function kembali(Request $request, string $tujuan): RedirectResponse
     {
         $lokasi = filter_var($request->input('lokasi'), FILTER_VALIDATE_INT);
         $tipe = $request->input('tipe');
@@ -107,6 +129,6 @@ class ProfilController extends Controller
             return redirect()->route('slot-parkir', ['lokasi' => $lokasi, 'tipe' => $tipe]);
         }
 
-        return redirect()->route('profil');
+        return redirect()->route($tujuan);
     }
 }

@@ -29,7 +29,20 @@ class RiwayatController extends Controller
             ->paginate(self::PER_HALAMAN, self::KOLOM_DAFTAR)
             ->withQueryString();
 
-        return view('riwayat', compact('riwayat', 'status'));
+        // Jumlah per status untuk tab filter (satu query, tidak terpengaruh filter aktif).
+        $perStatus = Booking::milik($request->user()->id)
+            ->whereIn('status', self::STATUS_RIWAYAT)
+            ->selectRaw('status, count(*) as jumlah')
+            ->groupBy('status')
+            ->pluck('jumlah', 'status');
+
+        $jumlah = [
+            'semua'             => (int) $perStatus->sum(),
+            Booking::SELESAI    => (int) $perStatus->get(Booking::SELESAI, 0),
+            Booking::DIBATALKAN => (int) $perStatus->get(Booking::DIBATALKAN, 0),
+        ];
+
+        return view('riwayat', compact('riwayat', 'status', 'jumlah'));
     }
 
     // Detail satu booking (selesai / dibatalkan) milik pengguna ini

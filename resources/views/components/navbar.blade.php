@@ -19,7 +19,7 @@
     $menu = [
         ['label' => 'Home',       'url' => route('home'), 'aktif' => request()->routeIs('home')],
         ['label' => 'Riwayat',    'url' => route('riwayat'), 'aktif' => request()->routeIs('riwayat', 'riwayat.*')],
-        ['label' => 'Profil',     'url' => route('profil'), 'aktif' => request()->routeIs('profil')],
+        ['label' => 'Profil',     'url' => route('profil'), 'aktif' => request()->routeIs('profil', 'profil.*', 'verifikasi-sim')],
     ];
 
     // Saat transparan (di atas foto hero): teks, ikon, dan cincin fokus berwarna cream.
