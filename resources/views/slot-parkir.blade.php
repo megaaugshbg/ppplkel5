@@ -248,7 +248,7 @@
 
                 <div class="my-5 flex items-center justify-between gap-3">
                     <span class="text-slate-500">Tarif parkir</span>
-                    <strong class="text-xl">Rp {{ number_format($lokasi->tarif, 0, ',', '.') }} / jam</strong>
+                    <strong class="text-xl">Rp {{ number_format($lokasi->tarif, 0, ',', '.') }}</strong>
                 </div>
 
                 <p class="mb-4 text-xs text-slate-500">
